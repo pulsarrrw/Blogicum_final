@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Блогикум{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+</head>
+<body>
+<header class="container">
+  <nav><a href="{% url 'blog:index' %}"><img src="{% static 'img/logo.png' %}" width="36" alt="Блогикум"> Блогикум</a>
+  <a href="{% url 'pages:about' %}">О проекте</a>
+  <a href="{% url 'pages:rules' %}">Правила</a>{% if user.is_authenticated %}
+<a href="{% url 'blog:create_post' %}">Создать публикацию</a>
+<a href="{% url 'blog:profile' user.username %}">{{ user.username }}</a>
+<form method="post" action="{% url 'logout' %}" style="display:inline">{% csrf_token %}<button>Выйти из аккаунта</button></form>
+{% else %}<a href="{% url 'login' %}">Войти в аккаунт</a> <a href="{% url 'registration' %}">Создать аккаунт</a>{% endif %}</nav>
+</header>
+<main class="container">{% block content %}{% endblock %}</main>
+<footer class="container">© Блогикум</footer>
+</body>
+</html>

@@ -1,0 +1,47 @@
+from datetime import timedelta
+
+import pytest
+from django.urls import reverse
+from django.utils import timezone
+
+from blog.models import Category, Post
+
+pytestmark = pytest.mark.django_db
+
+
+def test_publication_rules(client, django_user_model):
+    user = django_user_model.objects.create_user(username='author')
+    public = Category.objects.create(title='Public', slug='public')
+    hidden = Category.objects.create(
+        title='Hidden', slug='hidden', is_published=False,
+    )
+    now = timezone.now()
+    posts = [Post.objects.create(
+        title=f'Post {i}', text='Text', author=user, category=public,
+        pub_date=now - timedelta(days=i + 1),
+    ) for i in range(7)]
+    bad = [Post.objects.create(
+        title='Future', text='Text', author=user, category=public,
+        pub_date=now + timedelta(days=1),
+    ), Post.objects.create(
+        title='Draft', text='Text', author=user, category=public,
+        pub_date=now, is_published=False,
+    ), Post.objects.create(
+        title='Hidden', text='Text', author=user, category=hidden,
+        pub_date=now,
+    )]
+    response = client.get(reverse('blog:index'))
+    assert response.status_code == 200
+    assert list(response.context['post_list']) == posts[:5]
+    response = client.get(reverse('blog:category_posts', args=['public']))
+    assert list(response.context['post_list']) == posts
+    assert client.get(reverse(
+        'blog:category_posts', args=['hidden'],
+    )).status_code == 404
+    assert client.get(reverse(
+        'blog:post_detail', args=[posts[0].pk],
+    )).status_code == 200
+    for post in bad:
+        assert client.get(reverse(
+            'blog:post_detail', args=[post.pk],
+        )).status_code == 404

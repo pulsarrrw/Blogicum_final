@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>{% if delete %}Удалить комментарий{% else %}Изменить комментарий{% endif %}</h1><form method="post">{% csrf_token %}{% if delete %}<p>{{ comment.text }}</p>{% else %}{{ form.as_p }}{% endif %}<button>{% if delete %}Удалить запись{% else %}Сохранить изменения{% endif %}</button></form>{% endblock %}
